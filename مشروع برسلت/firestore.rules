@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── USERS ──
+    match /users/{userId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // ── CHILDREN ──
+    // Any authenticated user or anonymous can read (needed for QR doctor access)
+    match /children/{childId} {
+      allow read: if true;
+      allow create: if request.auth != null;
+      allow update, delete: if request.auth != null
+        && resource.data.user_id == request.auth.uid;
+    }
+
+    // ── VITALS ──
+    match /vitals/{childId}/readings/{readingId} {
+      allow read: if true;  // Doctors via QR can read
+      allow write: if request.auth != null;
+    }
+
+    // ── MEDICAL HISTORY ──
+    match /medicalHistory/{recordId} {
+      allow read: if true;  // Doctors via QR can read
+      allow create: if request.auth != null;
+      allow update, delete: if request.auth != null
+        && resource.data.created_by == request.auth.uid;
+    }
+
+    // ── QR TOKENS ──
+    match /qr_tokens/{tokenId} {
+      allow read: if true;             // Public: needed for token validation
+      allow create: if request.auth != null;
+      allow update: if true;           // Needed for incrementing used_count
+      allow delete: if request.auth != null;
+    }
+
+    // ── ALERTS ──
+    match /alerts/{alertId} {
+      allow read: if true;
+      allow create: if request.auth != null;
+      allow update: if request.auth != null;
+      allow delete: if request.auth != null;
+    }
+  }
+}

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Redirecting to Doctor Portal…</title>
+    <!-- Fallback meta refresh without query params (if JS is completely disabled) -->
+    <meta http-equiv="refresh" content="3; url=index.html#/doctor" />
+    <style>
+      body {
+        font-family: system-ui, -apple-system, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        margin: 0;
+        background-color: #f8fafc;
+        color: #334155;
+      }
+      .spinner {
+        border: 4px solid #e2e8f0;
+        border-top: 4px solid #3b82f6;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        margin-bottom: 16px;
+      }
+      @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+      a {
+        color: #3b82f6;
+        text-decoration: none;
+        font-size: 0.9em;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="spinner"></div>
+    <p>Redirecting to secure portal...</p>
+    <a id="manual-link" href="index.html#/doctor">Click here if not redirected automatically</a>
+
+    <script>
+      // 1. Capture the exact query string (e.g., "?sessionID=123xyz")
+      const queryString = window.location.search;
+      
+      // 2. Append the query parameters to our SPA hash route. 
+      // This ensures the Vue/React/SPA router inside index.html can read them.
+      const targetUrl = 'index.html#/doctor' + queryString;
+      
+      // 3. Update the manual fallback link just in case the redirect gets blocked
+      document.getElementById('manual-link').href = targetUrl;
+      
+      // 4. Perform an immediate redirect, replacing the current history state 
+      // so the back button doesn't trap the user in a redirect loop.
+      location.replace(targetUrl);
+    </script>
+  </body>
+</html>
